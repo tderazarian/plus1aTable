@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>+1 à table !</title>
+<meta name="claude:search" content="Planning de repas sur une semaine pour mobile. On s'inscrit matin, midi ou soir et on ajoute des amis. Interface colorée et ludique.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF6B57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="+1 à table">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2150;--bg:#fff6ea;--coral:#ff6b57;--sun:#ffc83d;--mint:#2ec4a6;--violet:#7b5cff;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Fredoka,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+button:active{transform:scale(.94)}
+.wrap{max-width:480px;margin:auto}
+header{background:linear-gradient(120deg,var(--coral),#ff8f4d);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;border-radius:0 0 26px 26px;display:flex;align-items:center;gap:10px}
+h1{font-size:28px;font-weight:700;flex:1;line-height:1.1}
+h1 small{display:block;font-size:14px;font-weight:500;opacity:.92}
+#moi{background:#fff;color:var(--ink);border-radius:99px;padding:8px 14px;font-weight:600}
+#info{margin:10px 12px 0;font-size:13px;text-align:center}
+#info:empty{display:none}
+#info button{background:var(--sun);border-radius:99px;padding:8px 14px;font-weight:600}
+.grid{display:grid;grid-template-columns:38px repeat(3,minmax(0,1fr));gap:4px;padding:10px 6px 0}
+.col{text-align:center;font-weight:600;font-size:13px}
+.jour{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;font-size:13px;font-weight:600;line-height:1.1}
+.jour b{font-size:20px}
+.jour.auj{background:var(--ink);color:#fff}
+.case{min-width:0;min-height:68px;border-radius:16px;padding:5px;display:flex;flex-wrap:wrap;gap:3px;align-content:center;justify-content:center}
+.s0{background:#ffeab0}.s1{background:#ffd3c9}.s2{background:#ddd3ff}
+.case.mien{box-shadow:0 0 0 3px var(--ink) inset}
+.vide{font-size:20px;opacity:.3}
+.b{width:25px;height:25px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex:none}
+.b.e{background:#fff;font-size:16px}
+.b.ami{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.voile{position:fixed;inset:0;background:#2b215088;display:flex;align-items:flex-end;justify-content:center;z-index:2}
+.voile[hidden]{display:none}
+.feuille{background:var(--bg);width:100%;max-width:480px;max-height:90vh;overflow:auto;border-radius:28px 28px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));animation:monte .28s cubic-bezier(.2,1.3,.5,1)}
+@keyframes monte{from{transform:translateY(60%)}}
+h2{font-size:23px;display:flex;justify-content:space-between;align-items:center}
+h3{font-size:15px;margin:16px 0 8px}
+.x{width:36px;height:36px;border-radius:50%;background:#fff;font-size:16px}
+.gros{display:flex;gap:10px;margin-top:14px}
+.gros button{flex:1;background:#fff;border-radius:22px;padding:12px 6px;font-weight:600;border:3px solid transparent}
+.gros span{display:block;font-size:40px}
+.gros button.on{background:var(--mint);color:#fff;border-color:var(--ink)}
+.gros button.on span{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.35) rotate(-12deg)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border-radius:99px;padding:6px 14px 6px 6px;display:flex;align-items:center;gap:7px;font-weight:500;border:2px solid transparent}
+.chip.on{border-color:var(--ink);background:#d4f5ee}
+.ligne{display:flex;gap:8px;margin-top:8px}
+input,select{flex:1;min-width:0;border:2px solid #e8dcc8;border-radius:14px;padding:10px 12px;background:#fff;font-size:16px}
+.go{background:var(--violet);color:#fff;border-radius:14px;padding:10px 16px;font-weight:600}
+.danger{background:var(--coral);color:#fff;border-radius:16px;padding:13px;font-weight:600;width:100%;margin-top:20px}
+.total{margin-top:16px;text-align:center;background:var(--ink);color:#fff;border-radius:16px;padding:12px;font-weight:500}
+.wa{display:block;margin-top:10px;text-align:center;text-decoration:none;background:#1fae54;color:#fff;border-radius:16px;padding:13px;font-weight:600}
+.conf{position:fixed;width:9px;height:14px;z-index:3;pointer-events:none;border-radius:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>+1 à table ! 🍽️<small id="semaine"></small></h1><button id="moi" data-a="reglages">🙂</button></header>
+  <div id="info"></div>
+  <div class="grid" id="grille"></div>
+</div>
+<div class="voile" id="voile" hidden><div class="feuille" id="feuille"></div></div>
+<script>
+const DEMO = false;
+const JOURS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const MOMENTS = [['🥐','Matin'],['🍝','Midi'],['🌙','Soir']];
+const COULEURS = ['#3a7bd5','#e0447c','#2a9d63','#e8720c','#8e44ad','#0f8b8d','#b5523b','#5563c1'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const store = {
+  get(k){ try { return localStorage.getItem('atable_' + k) || ''; } catch(e) { return ''; } },
+  set(k,v){ try { localStorage.setItem('atable_' + k, v); } catch(e) {} }
+};
+const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+function lundi(){ const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() - (d.getDay()+6)%7); return iso(d); }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+let data = null, fam = store.get('fam'), etat = null, moi = '', gid = '', adminOK = false, adminErr = false, vue = null, attente = 0, file = Promise.resolve(), confirmer = false;
+
+const pers = id => etat.personnes.find(p => p.id === id);
+const repas = s => etat.repas[s] || { p: [], i: [] };
+const conjoint = () => pers(moi)?.conjoint || '';
+function sel(){
+  etat = data ? data.familles.find(f => f.id === fam) || null : null;
+  if (data && !etat && data.familles.length === 1) { etat = data.familles[0]; fam = etat.id; store.set('fam', fam); }
+  moi = etat ? (store.get('moi_' + fam) || (fam === 'f1' ? store.get('moi') : '')) : '';
+}
+const lien = fid => location.origin + location.pathname + '#code=' + store.get('code') + '&f=' + fid;
+async function sha(t){
+  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('atable:' + t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+  catch(e) { return 'x:' + t; }
+}
+function norm(E){
+  if (!E.familles) E = { admin:'', familles:[ E.personnes ? { id:'f1', nom:'Famille', debut:E.debut || '', personnes:E.personnes, repas:E.repas || {} } : demoDefaut().familles[0] ] };
+  E.admin = E.admin || ''; return E;
+}
+
+/* ---------- données ---------- */
+function demoDefaut(){
+  const P = [['thomas','Thomas','stephanie',0],['stephanie','Stéphanie','thomas',0],['lena','Léna','',1],['raphael','Raphaël','solenn',0],['solenn','Solenn','raphael',0],['alexandre','Alexandre','marylou',0],['marylou','Marylou','alexandre',0]];
+  return { admin:'', familles:[{ id:'f1', nom:'Famille Der Azarian', debut:lundi(), personnes:P.map(([id,nom,c,vege]) => ({id,nom,conjoint:c,vege})), repas:{} }] };
+}
+function appliquer(o, E = data){
+  if (o.op === 'admin_code') { E.admin = o.h; return; }
+  if (o.op === 'fam_add') { if (!E.familles.some(x => x.id === o.id)) E.familles.push({ id:o.id, nom:o.nom, debut:lundi(), personnes:[], repas:{} }); return; }
+  if (o.op === 'fam_del') { E.familles = E.familles.filter(x => x.id !== o.f); return; }
+  const F = E.familles.find(x => x.id === o.f); if (!F) return;
+  const P = id => F.personnes.find(p => p.id === id);
+  const r = o.slot ? (F.repas[o.slot] || (F.repas[o.slot] = {p:[],i:[]})) : null;
+  if (o.op === 'fam_ren') F.nom = o.nom;
+  if (o.op === 'presence') { r.p = r.p.filter(x => x !== o.id); if (o.ok) r.p.push(o.id); }
+  if (o.op === 'invite') { if (!r.i.some(i => i.iid === o.iid)) r.i.push({iid:o.iid, nom:o.nom, par:o.par}); }
+  if (o.op === 'retirer') Object.values(F.repas).forEach(x => x.i = x.i.filter(i => i.iid !== o.iid));
+  if (o.op === 'personne') { if (!P(o.id)) F.personnes.push({id:o.id, nom:o.nom, conjoint:'', vege:0}); }
+  if (o.op === 'personne_del') {
+    F.personnes = F.personnes.filter(p => p.id !== o.id);
+    F.personnes.forEach(p => { if (p.conjoint === o.id) p.conjoint = ''; });
+    Object.values(F.repas).forEach(x => x.p = x.p.filter(i => i !== o.id));
+  }
+  if (o.op === 'vege' && P(o.id)) P(o.id).vege = o.ok ? 1 : 0;
+  if (o.op === 'conjoint') {
+    F.personnes.forEach(p => { if (p.conjoint && (p.conjoint === o.id || p.conjoint === o.conjoint)) p.conjoint = ''; });
+    if (P(o.id)) P(o.id).conjoint = o.conjoint;
+    if (P(o.conjoint)) P(o.conjoint).conjoint = o.id;
+  }
+  if (o.op === 'reset') { F.repas = {}; F.debut = o.debut; }
+}
+/* Données : un Gist GitHub privé (fichier atable.json). Clé famille = jeton.idDuGist */
+async function api(o){
+  const [tok, id] = store.get('code').split('.');
+  if (!tok) { demanderCode(); throw new Error('code'); }
+  const h = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
+  let E = null;
+  if (id) {
+    const r = await fetch('https://api.github.com/gists/' + id + '?t=' + Date.now(), { headers: h });
+    if (r.status === 401 || r.status === 403 || r.status === 404) { demanderCode(); throw new Error('code'); }
+    if (!r.ok) throw new Error('serveur');
+    const f = (await r.json()).files['atable.json'];
+    try { E = JSON.parse(f.content); } catch(e) {}
+  }
+  E = norm(E || demoDefaut());
+  if (o) appliquer(o, E);
+  if (o || !id) {
+    const files = { 'atable.json': { content: JSON.stringify(E) } };
+    const w = id
+      ? await fetch('https://api.github.com/gists/' + id, { method:'PATCH', headers:h, body:JSON.stringify({ files }) })
+      : await fetch('https://api.github.com/gists', { method:'POST', headers:h, body:JSON.stringify({ description:'+1 à table ! (données)', public:false, files }) });
+    if (!w.ok) { if (w.status === 401 || w.status === 403) { demanderCode(); throw new Error('code'); } throw new Error('serveur'); }
+    if (!id) store.set('code', tok + '.' + (await w.json()).id);
+  }
+  return E;
+}
+function envoyer(o){
+  o.f = o.f || fam; appliquer(o); sel(); rendre();
+  if (DEMO) { store.set('demo3', JSON.stringify(data)); return; }
+  attente++;
+  file = file.then(async () => {
+    try { const n = await api(o); if (attente === 1) { data = n; sel(); } info(''); }
+    catch(e) { info('📡 Pas enregistré : vérifie la connexion et recommence.'); }
+    finally { attente--; rendre(); }
+  });
+}
+async function charger(){
+  if (DEMO) {
+    if (!data) { try { data = norm(JSON.parse(store.get('demo3'))); } catch(e) {} data = data || demoDefaut(); }
+    sel(); rendre(); return;
+  }
+  if (attente) return;
+  try {
+    const n = await api();
+    if (attente) return;
+    data = n; sel();
+    if (etat && !etat.debut) envoyer({op:'reset', debut:lundi()});
+    info(''); rendre();
+  } catch(e) { if (e.message !== 'code') info('📡 Impossible de joindre le serveur.'); }
+}
+let message = '';
+function info(m){ message = m; rendreInfo(); }
+function rendreInfo(){
+  let h = message ? esc(message) : DEMO ? '🧪 Mode essai : les inscriptions restent sur ce téléphone.' : '';
+  if (etat && etat.debut && etat.debut < lundi()) h = '<button data-a="reglages">🔄 Nouvelle semaine ? Remettre à zéro</button>';
+  $('info').innerHTML = h;
+}
+
+/* ---------- affichage ---------- */
+function bulle(id){
+  const i = etat.personnes.findIndex(p => p.id === id);
+  if (i < 0) return '';
+  const n = etat.personnes[i].nom;
+  return `<span class="b" style="background:${COULEURS[i % COULEURS.length]}">${esc(n.slice(0,2))}</span>`;
+}
+function rendre(){
+  if (!data) return;
+  if (etat) return rendreGrille();
+  if (vue && !(document.activeElement && ['INPUT','SELECT'].includes(document.activeElement.tagName))) rendreFeuille();
+}
+function rendreGrille(){
+  if (!etat) return;
+  if (moi && !pers(moi)) moi = '';
+  const debut = new Date((etat.debut || lundi()) + 'T12:00:00');
+  const jour = k => { const d = new Date(debut); d.setDate(d.getDate()+k); return d; };
+  const court = d => d.toLocaleDateString('fr-FR', {day:'numeric', month:'short'});
+  $('semaine').textContent = `${etat.nom} · du ${court(jour(0))} au ${court(jour(6))}`;
+  $('moi').textContent = moi ? '🙂 ' + pers(moi).nom : '🙂 Qui ?';
+  let h = '<span></span>' + MOMENTS.map(m => `<div class="col">${m[0]} ${m[1]}</div>`).join('');
+  JOURS.forEach((nom, j) => {
+    const d = jour(j);
+    h += `<div class="jour ${iso(d) === iso(new Date()) ? 'auj' : ''}">${nom.slice(0,3)}<b>${d.getDate()}</b></div>`;
+    MOMENTS.forEach((m, k) => {
+      const s = j + '-' + k, r = repas(s);
+      const ordre = id => id === moi ? 0 : id === conjoint() ? 1 : 2;
+      const ids = [...r.p].sort((a,b) => ordre(a) - ordre(b));
+      const contenu = ids.map(bulle).join('') + r.i.map(i => `<span class="b ami">${esc(i.nom.slice(0,2))}</span>`).join('');
+      const qui = ids.map(i => pers(i)?.nom).concat(r.i.map(i => i.nom)).join(', ') || 'personne';
+      h += `<button class="case s${k} ${r.p.includes(moi) ? 'mien' : ''}" data-a="ouvrir" data-s="${s}" aria-label="${nom} ${m[1]} : ${esc(qui)}">${contenu || '<span class="vide">＋</span>'}</button>`;
+    });
+  });
+  $('grille').innerHTML = h;
+  rendreInfo();
+  // ne pas reconstruire la feuille pendant que quelqu'un tape
+  if (vue && !(document.activeElement && ['INPUT','SELECT'].includes(document.activeElement.tagName))) rendreFeuille();
+}
+const entete = t => `<h2>${t}<button class="x" data-a="fermer" aria-label="Fermer">✕</button></h2>`;
+function rendreFeuille(){
+  const f = $('feuille'), haut = f.scrollTop;
+  if (vue === 'code') {
+    f.innerHTML = `<h2>🔑 Code famille</h2><p style="margin:10px 0;font-size:14px">Colle la clé famille (ou ouvre le lien reçu). Pour la toute première fois : colle seulement le jeton GitHub.</p><form class="ligne" data-f="code"><input name="v" type="password" placeholder="Clé famille" required><button class="go">Entrer</button></form>`;
+  } else if (vue === 'famille') {
+    f.innerHTML = `<h2>🏠 Quelle famille ?</h2><div class="chips" style="margin-top:12px">` +
+      data.familles.map(x => `<button class="chip" data-a="choisirfam" data-id="${esc(x.id)}">🏠 ${esc(x.nom)}</button>`).join('') +
+      `</div><button class="go" style="margin-top:16px;width:100%" data-a="admin">🛠️ Administration</button>`;
+  } else if (vue === 'admin') {
+    const retour = etat ? '' : '';
+    if (!data.admin) f.innerHTML = entete('🛠️ Administration') + `<p style="margin:10px 0;font-size:14px">Choisis un code administrateur (à garder pour toi).</p><form class="ligne" data-f="adminnew"><input name="v" type="password" placeholder="Code admin" required><button class="go">Créer</button></form>`;
+    else if (!adminOK) f.innerHTML = entete('🛠️ Administration') + `<form class="ligne" style="margin-top:12px" data-f="admincode"><input name="v" type="password" placeholder="Code admin" required><button class="go">Entrer</button></form>${adminErr ? '<p style="margin-top:8px;color:#c0392b">Code incorrect</p>' : ''}`;
+    else f.innerHTML = entete('🛠️ Familles') + data.familles.map(x => `<h3>🏠 ${esc(x.nom)} <small>(${x.personnes.length} membres)</small></h3>
+      <input readonly onfocus="this.select()" value="${esc(lien(x.id))}" aria-label="Lien de ${esc(x.nom)}">
+      <div class="ligne"><button class="go" data-a="gerer" data-id="${esc(x.id)}">Gérer</button><button class="go" style="background:var(--mint)" data-a="choisirfam" data-id="${esc(x.id)}">Ouvrir</button></div>`).join('') +
+      `<h3>➕ Nouvelle famille</h3><form class="ligne" data-f="famnew"><input name="v" maxlength="30" placeholder="Nom de la famille" required><button class="go">Créer</button></form>`;
+  } else if (vue === 'gf') {
+    const F = data.familles.find(x => x.id === gid);
+    if (!F) { f.innerHTML = entete('Famille introuvable'); }
+    else f.innerHTML = entete('🏠 ' + esc(F.nom)) +
+      `<form class="ligne" style="margin-top:12px" data-f="famren"><input name="v" maxlength="30" value="${esc(F.nom)}" required><button class="go">Renommer</button></form>
+      <h3>👥 Membres</h3>` + (F.personnes.map(p => `<div class="ligne" style="align-items:center"><b style="flex:1">${esc(p.nom)}</b>
+        <select data-cj="${esc(p.id)}" style="flex:1.4"><option value="">❤️ Personne</option>${F.personnes.filter(q => q.id !== p.id).map(q => `<option value="${esc(q.id)}" ${q.id === p.conjoint ? 'selected' : ''}>❤️ ${esc(q.nom)}</option>`).join('')}</select>
+        <button class="x" data-a="avege" data-id="${esc(p.id)}" aria-label="Végétarien" style="${p.vege ? 'background:#d4f5ee' : ''}">🥦</button>
+        <button class="x" data-a="adel" data-id="${esc(p.id)}" aria-label="Supprimer ${esc(p.nom)}">🗑️</button></div>`).join('') || '<p style="font-size:14px">Aucun membre.</p>') +
+      `<h3>➕ Ajouter un membre</h3><form class="ligne" data-f="pnew"><input name="v" maxlength="20" placeholder="Prénom" required><button class="go">Ajouter</button></form>
+      <button class="danger" data-a="fdel">${confirmer ? '⚠️ Touche encore pour supprimer la famille' : '🗑️ Supprimer cette famille'}</button>
+      <button class="go" style="margin-top:12px;width:100%" data-a="admin">← Retour</button>`;
+  } else if (vue === 'qui') {
+    f.innerHTML = `<h2>👋 Qui es-tu ?</h2><h3>Choisis ton prénom, une seule fois</h3><div class="chips">` +
+      etat.personnes.map(p => `<button class="chip" data-a="suis" data-id="${esc(p.id)}">${bulle(p.id)}${esc(p.nom)}</button>`).join('') + '</div>';
+  } else if (vue === 'reglages') {
+    const c = conjoint();
+    f.innerHTML = entete('⚙️ Réglages') +
+      `<h3>🙂 Je suis ${esc(pers(moi)?.nom || '?')}</h3><button class="go" data-a="changer">Changer</button>
+      <h3>❤️ Mon ou ma conjoint(e)</h3><div class="ligne"><select id="conj"><option value="">Personne</option>${
+        etat.personnes.filter(p => p.id !== moi).map(p => `<option value="${esc(p.id)}" ${p.id === c ? 'selected' : ''}>${esc(p.nom)}</option>`).join('')}</select></div>
+      <h3>🥦 Végétariens</h3><div class="chips">${etat.personnes.map(p => `<button class="chip ${p.vege ? 'on' : ''}" data-a="vege" data-id="${esc(p.id)}">${bulle(p.id)}${esc(p.nom)}</button>`).join('')}</div>
+      <button class="go" style="margin-top:16px;width:100%" data-a="admin">🛠️ Administration</button>
+      ${DEMO ? '' : `<h3>🔗 Lien à envoyer aux autres</h3><input readonly onfocus="this.select()" value="${esc(lien(fam))}">`}
+      <button class="danger" data-a="reset">${confirmer ? '⚠️ Touche encore pour tout effacer' : '🔄 Réinitialiser la semaine'}</button>`;
+  } else {
+    const [j,k] = vue.split('-').map(Number), r = repas(vue), c = conjoint();
+    const gros = (id, sym, lib) => `<button class="${r.p.includes(id) ? 'on' : ''}" data-a="presence" data-id="${esc(id)}" aria-pressed="${r.p.includes(id)}"><span>${sym}</span>${lib}</button>`;
+    const presents = r.p.map(pers).filter(Boolean), total = presents.length + r.i.length;
+    const veg = presents.filter(p => p.vege).length;
+    f.innerHTML = entete(`${MOMENTS[k][0]} ${JOURS[j]} ${MOMENTS[k][1].toLowerCase()}`) +
+      `<div class="gros">${gros(moi, '🙂', 'Moi')}${pers(c) ? gros(c, '❤️', esc(pers(c).nom)) : ''}</div>
+      <h3>Et aussi…</h3><div class="chips">${etat.personnes.filter(p => p.id !== moi && p.id !== c).map(p =>
+        `<button class="chip ${r.p.includes(p.id) ? 'on' : ''}" data-a="presence" data-id="${esc(p.id)}">${bulle(p.id)}${esc(p.nom)}${p.vege ? ' 🥦' : ''}</button>`).join('')}</div>
+      <h3>🎉 Les amis invités</h3><div class="chips">${r.i.map(i =>
+        `<button class="chip on" data-a="retirer" data-id="${esc(i.iid)}" aria-label="Retirer ${esc(i.nom)}"><span class="b e">🎉</span>${esc(i.nom)} <small>(${esc(pers(i.par)?.nom || '?')})</small> ✕</button>`).join('')}</div>
+      <form class="ligne" data-f="invite"><input name="v" maxlength="20" placeholder="Prénom de l'ami" required><button class="go">Inviter</button></form>
+      <div class="total">${total ? `🍽️ ${total} à table : ${esc(presents.map(p => p.nom).concat(r.i.map(i => i.nom)).join(', '))}${veg ? `<br>🥦 dont ${veg} végétarien${veg > 1 ? 's' : ''}` : ''}` : 'Personne pour le moment 🦗'}</div>` + (total ? lienWhatsApp(j, k, presents.map(p => p.nom).concat(r.i.map(i => i.nom + ' (invité)'))) : '');
+  }
+  f.scrollTop = haut;
+}
+function lienWhatsApp(j, k, noms){
+  const d = new Date((etat.debut || lundi()) + 'T12:00:00'); d.setDate(d.getDate() + j);
+  const texte = `🍽️ ${JOURS[j]} ${d.toLocaleDateString('fr-FR', {day:'numeric', month:'long'})}, ${MOMENTS[k][1].toLowerCase()} : ${noms.length} à table\n${noms.join(', ')}`;
+  return `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(texte)}" target="_blank" rel="noopener">📲 Prévenir sur WhatsApp</a>`;
+}
+function ouvrir(v){ vue = v; confirmer = false; $('voile').hidden = false; rendreFeuille(); $('feuille').scrollTop = 0; }
+function fermer(){ vue = null; document.activeElement?.blur(); $('voile').hidden = true; }
+function demanderCode(){ if (vue !== 'code') ouvrir('code'); }
+function confettis(x,y){
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  for (let i = 0; i < 18; i++) {
+    const e = document.createElement('i'); e.className = 'conf';
+    e.style.cssText = `left:${x}px;top:${y}px;background:${['#ff6b57','#ffc83d','#2ec4a6','#7b5cff'][i%4]}`;
+    document.body.append(e);
+    const dx = (Math.random()-.5)*240, dy = -60 - Math.random()*130;
+    e.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) rotate(200deg)`,offset:.5},{transform:`translate(${dx*1.3}px,${dy+220}px) rotate(500deg)`,opacity:0}],
+      {duration:900, easing:'ease-out'}).onfinish = () => e.remove();
+  }
+}
+
+/* ---------- actions ---------- */
+document.addEventListener('click', ev => {
+  if (ev.target === $('voile') && vue !== 'code' && vue !== 'qui' && vue !== 'famille') return fermer();
+  const b = ev.target.closest('[data-a]');
+  if (!b || !data) return;
+  document.activeElement?.blur();
+  const a = b.dataset.a, id = b.dataset.id;
+  if (a === 'ouvrir') ouvrir(moi ? b.dataset.s : 'qui');
+  else if (a === 'fermer') fermer();
+  else if (a === 'reglages') ouvrir(moi ? 'reglages' : 'qui');
+  else if (a === 'changer') ouvrir('qui');
+  else if (a === 'suis') { moi = id; store.set('moi_' + fam, id); fermer(); rendre(); }
+  else if (a === 'choisirfam') { fam = id; store.set('fam', id); sel(); fermer(); rendre(); if (etat && !moi) ouvrir('qui'); }
+  else if (a === 'admin') { adminErr = false; ouvrir('admin'); }
+  else if (a === 'gerer') { gid = id; ouvrir('gf'); }
+  else if (a === 'avege') envoyer({op:'vege', f:gid, id, ok:!data.familles.find(x => x.id === gid).personnes.find(p => p.id === id).vege});
+  else if (a === 'adel') envoyer({op:'personne_del', f:gid, id});
+  else if (a === 'fdel') {
+    if (!confirmer) { confirmer = true; rendreFeuille(); return; }
+    envoyer({op:'fam_del', f:gid}); ouvrir('admin');
+  }
+  else if (a === 'presence') {
+    const ok = !repas(vue).p.includes(id);
+    if (ok) confettis(ev.clientX, ev.clientY);
+    envoyer({op:'presence', slot:vue, id, ok});
+  }
+  else if (a === 'retirer') envoyer({op:'retirer', iid:id});
+  else if (a === 'vege') envoyer({op:'vege', id, ok:!pers(id).vege});
+  else if (a === 'reset') {
+    if (!confirmer) { confirmer = true; rendreFeuille(); return; }
+    fermer(); envoyer({op:'reset', debut:lundi()});
+  }
+});
+document.addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const type = ev.target.dataset.f, v = ev.target.elements.v.value.trim();
+  if (!v) return;
+  document.activeElement?.blur();
+  if (type === 'code') { store.set('code', v); fermer(); charger().then(() => { if (!etat && data) ouvrir('famille'); else if (!moi && etat) ouvrir('qui'); }); }
+  if (type === 'adminnew') { envoyer({op:'admin_code', h: await sha(v)}); adminOK = true; rendre(); }
+  if (type === 'admincode') { adminOK = (await sha(v)) === data.admin; adminErr = !adminOK; rendreFeuille(); }
+  if (type === 'famnew') envoyer({op:'fam_add', id:uid(), nom:v});
+  if (type === 'famren') envoyer({op:'fam_ren', f:gid, nom:v});
+  if (type === 'pnew') envoyer({op:'personne', f:gid, id:uid(), nom:v});
+  if (type === 'invite') { confettis(innerWidth/2, innerHeight*.7); envoyer({op:'invite', slot:vue, nom:v, par:moi, iid:uid()}); }
+});
+document.addEventListener('change', ev => {
+  if (ev.target.dataset.cj) { const c = ev.target.value; ev.target.blur(); envoyer({op:'conjoint', f:gid, id:ev.target.dataset.cj, conjoint:c}); }
+  if (ev.target.id === 'conj') { const c = ev.target.value; ev.target.blur(); envoyer({op:'conjoint', id:moi, conjoint:c}); }
+});
+
+/* lien d'invitation : https://…/#code=jeton.gist&f=famille */
+const hp = new URLSearchParams(location.hash.slice(1));
+if (hp.get('code')) {
+  store.set('code', hp.get('code'));
+  if (hp.get('f')) { fam = hp.get('f'); store.set('fam', fam); }
+  history.replaceState(null, '', location.pathname);
+}
+charger().then(() => { if (data && !etat && !vue) ouvrir('famille'); else if (etat && !moi && !vue) ouvrir('qui'); });
+if (!DEMO) setInterval(() => { if (!document.hidden) charger(); }, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !DEMO) charger(); });
+</script>
+</body>
+</html>
